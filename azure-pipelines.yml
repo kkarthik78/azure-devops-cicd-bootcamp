@@ -13,7 +13,7 @@ variables:
   dockerRegistryServiceConnection: 'c1ad0f4d-1cca-4629-aeaf-85b6742079e7'
   imageRepository: 'employeeportal'
   containerRegistry: 'kkarthikacr2026.azurecr.io'
-  dockerfilePath: '$(Build.SourcesDirectory)/EmployeePortal/Dockerfile'
+  dockerfilePath: '$(Build.SourcesDirectory)/EmployeePortal/Dockerfile123'
   tag: '$(Build.BuildId)'
 
   # Agent VM image name
