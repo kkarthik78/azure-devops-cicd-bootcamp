@@ -1,6 +1,4 @@
-# Docker
-# Build and push an image to Azure Container Registry
-# https://docs.microsoft.com/azure/devops/pipelines/languages/docker
+# Build, push, and deploy EmployeePortal
 
 trigger:
 - main
@@ -9,32 +7,86 @@ resources:
 - repo: self
 
 variables:
-  # Container registry service connection established during pipeline creation
+  # Existing ACR service connection
   dockerRegistryServiceConnection: 'c1ad0f4d-1cca-4629-aeaf-85b6742079e7'
+
+  # Container image details
   imageRepository: 'employeeportal'
   containerRegistry: 'kkarthikacr2026.azurecr.io'
   dockerfilePath: '$(Build.SourcesDirectory)/EmployeePortal/Dockerfile'
   tag: '$(Build.BuildId)'
 
-  # Agent VM image name
+  # Azure and AKS details
+  azureServiceConnection: 'azure-aks-cicd-connection'
+  azureResourceGroup: 'RG-AKS-LAB'
+  kubernetesCluster: 'aks-cicd-lab'
+  kubernetesNamespace: 'default'
+
+  # Microsoft-hosted build agent
   vmImageName: 'ubuntu-latest'
 
 stages:
+
+# -------------------------
+# Stage 1: Build and push
+# -------------------------
 - stage: Build
   displayName: Build and push stage
+
   jobs:
   - job: Build
-    displayName: Build
+    displayName: Build Docker image
+
     pool:
       vmImage: $(vmImageName)
+
     steps:
     - task: Docker@2
-      displayName: Build and push an image to container registry
+      displayName: Build and push image to ACR
+
       inputs:
         command: buildAndPush
         repository: $(imageRepository)
         dockerfile: $(dockerfilePath)
         containerRegistry: $(dockerRegistryServiceConnection)
+
         tags: |
           $(tag)
           latest
+
+# -------------------------
+# Stage 2: Deploy to AKS
+# -------------------------
+- stage: Deploy
+  displayName: Deploy to AKS
+
+  dependsOn: Build
+  condition: succeeded()
+
+  jobs:
+  - job: Deploy
+    displayName: Deploy EmployeePortal
+
+    pool:
+      vmImage: $(vmImageName)
+
+    steps:
+    - task: KubernetesManifest@1
+      displayName: Apply Kubernetes manifests
+
+      inputs:
+        action: deploy
+        connectionType: azureResourceManager
+        azureSubscriptionConnection: $(azureServiceConnection)
+        azureResourceGroup: $(azureResourceGroup)
+        kubernetesCluster: $(kubernetesCluster)
+        namespace: $(kubernetesNamespace)
+
+        manifests: |
+          $(Build.SourcesDirectory)/k8s/deployment.yaml
+          $(Build.SourcesDirectory)/k8s/service.yaml
+
+        containers: |
+          $(containerRegistry)/$(imageRepository):$(tag)
+
+        rolloutStatusTimeout: '300'

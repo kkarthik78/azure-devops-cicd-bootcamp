@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: employeeportal
+
+spec:
+  replicas: 2
+
+  selector:
+    matchLabels:
+      app: employeeportal
+
+  template:
+    metadata:
+      labels:
+        app: employeeportal
+
+    spec:
+      containers:
+      - name: employeeportal
+
+        image: kkarthikacr2026.azurecr.io/employeeportal:latest
+
+        ports:
+        - containerPort: 8080
