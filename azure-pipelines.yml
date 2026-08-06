@@ -1,7 +1,6 @@
 # Build, push, and deploy EmployeePortal
 
-trigger:
-- main
+trigger: none
 
 resources:
 - repo: self
