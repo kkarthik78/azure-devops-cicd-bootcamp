@@ -9,6 +9,25 @@ The solution automatically builds the application, creates a Docker image, pushe
 This project was built to gain practical, hands-on experience with modern cloud-native application deployment and DevOps practices.
 
 ---
+# Solution Architecture
+
+![Azure DevOps CI/CD Architecture](docs/architecture.png)
+
+---
+
+# Deployment Flow
+
+1. Developer pushes code to GitHub.
+2. Azure DevOps Pipeline is triggered.
+3. ASP.NET Core application is built.
+4. Docker image is created.
+5. Docker image is pushed to Azure Container Registry.
+6. Azure DevOps authenticates to Azure.
+7. Kubernetes Deployment is updated.
+8. AKS pulls the latest container image.
+9. Application becomes available through the LoadBalancer.
+
+---
 
 # Solution Architecture
 
@@ -52,6 +71,32 @@ This project was built to gain practical, hands-on experience with modern cloud-
 
 ---
 
+# Objectives
+
+The goal of this project was to:
+
+- Learn Azure DevOps YAML Pipelines
+- Containerise an ASP.NET Core application
+- Publish Docker images to Azure Container Registry
+- Deploy workloads to Azure Kubernetes Service
+- Understand Kubernetes Deployments and Services
+- Gain practical CI/CD experience
+
+---
+# Skills Demonstrated
+
+- Azure DevOps
+- Docker
+- Azure Kubernetes Service
+- Azure Container Registry
+- Kubernetes
+- Git
+- GitHub
+- YAML Pipelines
+- CI/CD
+- Production-style deployments
+
+---
 # Technologies Used
 
 - Microsoft Azure
